@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空洞閉じ込め仮説 — 2D図解</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f2eb;
+    --ink: #1a1a1a;
+    --mid: #666;
+    --light: #ccc;
+    --accent: #333;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Serif JP', serif;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.3rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--mid);
+    font-family: 'Courier Prime', monospace;
+    margin-bottom: 40px;
+    letter-spacing: 0.05em;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    max-width: 960px;
+    margin: 0 auto 48px;
+  }
+
+  @media (max-width: 640px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    padding: 20px;
+  }
+
+  .panel-title {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 4px;
+  }
+
+  .panel-heading {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--light);
+    padding-bottom: 8px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    image-rendering: crisp-edges;
+  }
+
+  .panel-desc {
+    font-size: 0.72rem;
+    color: var(--mid);
+    margin-top: 10px;
+    line-height: 1.7;
+    font-family: 'Courier Prime', monospace;
+  }
+
+  /* Full-width dynamic panel */
+  .panel-wide {
+    max-width: 960px;
+    margin: 0 auto 32px;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    padding: 20px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 6px 18px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  button:hover, button.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .time-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.75rem;
+    color: var(--mid);
+  }
+
+  input[type=range] {
+    flex: 1;
+    min-width: 120px;
+    accent-color: var(--ink);
+  }
+
+  .legend {
+    max-width: 960px;
+    margin: 0 auto 48px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.72rem;
+    color: var(--mid);
+  }
+
+  .legend-line {
+    width: 30px;
+    height: 2px;
+    background: var(--ink);
+  }
+  .legend-dashed {
+    width: 30px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0, var(--ink) 5px, transparent 5px, transparent 9px);
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .legend-circle {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+  }
+
+  footer {
+    text-align: center;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    color: var(--light);
+    margin-top: 40px;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<h1>空洞閉じ込め仮説（Cavity Trapping Hypothesis）</h1>
+<p class="subtitle">Yamada 2026 — Mathematical Formulation: Arai + Claude — 2D Schematic</p>
+
+<!-- === Panel Row 1: Static diagrams === -->
+<div class="panels">
+
+  <!-- Panel A: Axiom Structure -->
+  <div class="panel">
+    <div class="panel-title">Axioms 1–5</div>
+    <div class="panel-heading">公理系の構造</div>
+    <canvas id="canvasAxioms" width="420" height="280"></canvas>
+    <div class="panel-desc">
+      縦軸: 概念的深度（親世界 → 空洞内）<br>
+      横軸: 物質の起源論的カテゴリ
+    </div>
+  </div>
+
+  <!-- Panel B: Comparison with existing theories -->
+  <div class="panel">
+    <div class="panel-title">Originality Map</div>
+    <div class="panel-heading">既存理論との比較</div>
+    <canvas id="canvasMap" width="420" height="280"></canvas>
+    <div class="panel-desc">
+      横軸: 物質の「変換あり / なし」<br>
+      縦軸: 先在する宇宙の仮定「あり / なし」
+    </div>
+  </div>
+
+</div>
+
+<!-- === Panel C: Dynamic — Cavity expansion R(t) === -->
+<div class="panel-wide">
+  <div class="panel-title">Axiom 2 + 5 — Dynamic</div>
+  <div class="panel-heading">空洞半径 R(t) の膨張と宇宙的地平線 R_H(t)</div>
+  <canvas id="canvasDynamic" width="920" height="300"></canvas>
+  <div class="controls">
+    <button id="btnPlay" class="active">▶ PLAY</button>
+    <button id="btnReset">↺ RESET</button>
+    <span class="time-label">t = <span id="tLabel">0.00</span> (規格化)</span>
+    <input type="range" id="slider" min="0" max="100" value="0">
+  </div>
+  <div class="panel-desc" style="margin-top:12px">
+    実線: 空洞半径 R(t) ∝ t^(2/3)（物質優位膨張）　破線: ハッブル半径 R_H = c/H(t)　
+    灰色領域: R(t) > R_H — 「宇宙空間と区別不能」領域（公理5）
+  </div>
+</div>
+
+<!-- === Panel D: Dynamic — Density evolution === -->
+<div class="panel-wide">
+  <div class="panel-title">Axiom 3 — Dynamic</div>
+  <div class="panel-heading">物質密度の進化: ρ_C(t) と親世界密度 ρ_P</div>
+  <canvas id="canvasDensity" width="920" height="280"></canvas>
+  <div class="controls">
+    <button id="btnPlay2" class="active">▶ PLAY</button>
+    <button id="btnReset2">↺ RESET</button>
+    <span class="time-label">t = <span id="tLabel2">0.00</span></span>
+    <input type="range" id="slider2" min="0" max="100" value="0">
+  </div>
+  <div class="panel-desc" style="margin-top:12px">
+    実線: 閉じ込め密度 ρ_C(t) ∝ a(t)^{-3}　一点鎖線: 親世界密度 ρ_P（一定）　
+    ●: t* 閉じ込め時刻　ρ_C(t*) = f_trap · ρ_P, f_trap ≪ 1
+  </div>
+</div>
+
+<!-- === Panel Row 2: Phase diagram + 2D cross section === -->
+<div class="panels">
+
+  <div class="panel">
+    <div class="panel-title">Spacetime</div>
+    <div class="panel-heading">時空断面図（conformal）</div>
+    <canvas id="canvasSpacetime" width="420" height="320"></canvas>
+    <div class="panel-desc">
+      縦軸: 共形時間 η　横軸: 共動座標 χ<br>
+      爆発点から広がる光円錐と空洞境界
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Probability / Axiom 4</div>
+    <div class="panel-heading">生命誕生の偶然性スケール</div>
+    <canvas id="canvasProb" width="420" height="320"></canvas>
+    <div class="panel-desc">
+      対数スケールで各段階の確率的「絞り込み」を可視化<br>
+      生命存在は多重の偶然の積
+    </div>
+  </div>
+
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-line"></div>実線: 主要変数</div>
+  <div class="legend-item"><div class="legend-dashed"></div>破線: 境界・比較値</div>
+  <div class="legend-item"><div class="legend-dot"></div>特異点・イベント</div>
+  <div class="legend-item"><div class="legend-circle"></div>現在位置</div>
+</div>
+
+<footer>CAVITY TRAPPING HYPOTHESIS — 2D SCHEMATIC v0.2 — 2026</footer>
+
+<script>
+// ===== UTILITIES =====
+function px(canvas) {
+  return canvas.width / canvas.offsetWidth * (window.devicePixelRatio || 1);
+}
+
+function getCtx(id) {
+  const c = document.getElementById(id);
+  c.width = c.offsetWidth * (window.devicePixelRatio || 1) || c.width;
+  return { c, ctx: c.getContext('2d') };
+}
+
+const INK = '#1a1a1a';
+const MID = '#888';
+const LIGHT = '#ddd';
+const BG = '#fff';
+
+function setFont(ctx, size, family = 'Courier Prime, monospace') {
+  ctx.font = `${size}px ${family}`;
+}
+
+// ===== PANEL A: AXIOMS STRUCTURE =====
+(function drawAxioms() {
+  const { c, ctx } = getCtx('canvasAxioms');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const scale = W / 420;
+
+  // Background zones
+  ctx.fillStyle = '#f9f9f9';
+  ctx.fillRect(0, 0, W, H * 0.45);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, H * 0.45, W, H * 0.55);
+
+  // Zone labels
+  ctx.fillStyle = MID;
+  setFont(ctx, 9 * scale);
+  ctx.fillText('親世界 (parent universe)', 10 * scale, 18 * scale);
+  ctx.fillText('空洞内 (cavity interior)', 10 * scale, H * 0.45 + 16 * scale);
+
+  // Dividing line
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.setLineDash([6 * scale, 4 * scale]);
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.45);
+  ctx.lineTo(W, H * 0.45);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Nodes
+  const nodes = [
+    { x: 0.5, y: 0.15, label: 'Axiom 1\n親世界先在\nρ_P > 0', ax: 1 },
+    { x: 0.5, y: 0.35, label: 'Axiom 2\n爆発・空洞生成\nt = t*', ax: 2 },
+    { x: 0.25, y: 0.65, label: 'Axiom 3\n物質閉じ込め\n変換なし', ax: 3 },
+    { x: 0.75, y: 0.65, label: 'Axiom 4\n生命誕生\n偶然', ax: 4 },
+    { x: 0.5, y: 0.88, label: 'Axiom 5\n爆発中心\nR≫R_H', ax: 5 },
+  ];
+
+  // Arrows
+  const arrowPairs = [
+    [0, 1], [1, 2], [1, 3], [2, 4], [3, 4]
+  ];
+
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.2 * scale;
+  arrowPairs.forEach(([a, b]) => {
+    const na = nodes[a], nb = nodes[b];
+    const x1 = na.x * W, y1 = na.y * H;
+    const x2 = nb.x * W, y2 = nb.y * H;
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    const r = 22 * scale;
+    const sx = x1 + dx / len * r;
+    const sy = y1 + dy / len * r;
+    const ex = x2 - dx / len * r;
+    const ey = y2 - dy / len * r;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    // arrowhead
+    const angle = Math.atan2(ey - sy, ex - sx);
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 7 * scale * Math.cos(angle - 0.4), ey - 7 * scale * Math.sin(angle - 0.4));
+    ctx.lineTo(ex - 7 * scale * Math.cos(angle + 0.4), ey - 7 * scale * Math.sin(angle + 0.4));
+    ctx.closePath();
+    ctx.fillStyle = INK;
+    ctx.fill();
+  });
+
+  // Node circles
+  nodes.forEach(n => {
+    const x = n.x * W, y = n.y * H;
+    ctx.beginPath();
+    ctx.arc(x, y, 22 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = n.ax <= 2 ? '#f0f0f0' : BG;
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5 * scale;
+    ctx.stroke();
+
+    ctx.fillStyle = INK;
+    setFont(ctx, 7 * scale);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lines = n.label.split('\n');
+    const lineH = 9 * scale;
+    lines.forEach((l, i) => {
+      const offsetY = (i - (lines.length - 1) / 2) * lineH;
+      if (i === 0) {
+        setFont(ctx, 7.5 * scale);
+        ctx.fillStyle = INK;
+      } else {
+        setFont(ctx, 6.5 * scale);
+        ctx.fillStyle = MID;
+      }
+      ctx.fillText(l, x, y + offsetY);
+    });
+  });
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+})();
+
+// ===== PANEL B: THEORY MAP =====
+(function drawMap() {
+  const { c, ctx } = getCtx('canvasMap');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const scale = W / 420;
+
+  const pad = { l: 70 * scale, r: 20 * scale, t: 20 * scale, b: 50 * scale };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  // Axes
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ph);
+  ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = INK;
+  setFont(ctx, 8 * scale);
+  ctx.textAlign = 'center';
+  ctx.fillText('変換あり', pad.l + pw * 0.15, H - 8 * scale);
+  ctx.fillText('変換なし →', pad.l + pw * 0.75, H - 8 * scale);
+
+  ctx.save();
+  ctx.translate(12 * scale, pad.t + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('先在なし', 0, 0);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(12 * scale, pad.t + ph * 0.2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('↑先在あり', 0, 0);
+  ctx.restore();
+
+  // Quadrant shading — Yamada quadrant
+  ctx.fillStyle = 'rgba(0,0,0,0.05)';
+  ctx.fillRect(pad.l + pw * 0.5, pad.t, pw * 0.5, ph * 0.5);
+  ctx.setLineDash([4 * scale, 3 * scale]);
+  ctx.strokeStyle = LIGHT;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l + pw * 0.5, pad.t);
+  ctx.lineTo(pad.l + pw * 0.5, pad.t + ph);
+  ctx.moveTo(pad.l, pad.t + ph * 0.5);
+  ctx.lineTo(pad.l + pw, pad.t + ph * 0.5);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Theories
+  const theories = [
+    { x: 0.2, y: 0.7, label: 'Coleman-\nDe Luccia', size: 8 },
+    { x: 0.2, y: 0.3, label: '永久\nインフレーション', size: 8 },
+    { x: 0.4, y: 0.75, label: 'Dongshan\nHe (2014)', size: 8 },
+    { x: 0.35, y: 0.55, label: 'エクピロ\nティック', size: 8 },
+    { x: 0.15, y: 0.55, label: 'Penrose\nCCC', size: 8 },
+    { x: 0.75, y: 0.25, label: '山田理論\n★', size: 10, bold: true },
+  ];
+
+  theories.forEach(t => {
+    const x = pad.l + t.x * pw;
+    const y = pad.t + t.y * ph;
+    const r = t.bold ? 8 * scale : 5 * scale;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = t.bold ? INK : MID;
+    ctx.fill();
+    ctx.fillStyle = t.bold ? INK : MID;
+    setFont(ctx, (t.size) * scale);
+    ctx.textAlign = 'left';
+    const lines = t.label.split('\n');
+    lines.forEach((l, i) => {
+      ctx.fillText(l, x + 9 * scale, y + (i - 0.5) * 10 * scale);
+    });
+  });
+
+  ctx.textAlign = 'left';
+})();
+
+// ===== DYNAMIC PANELS =====
+let animT = 0, animRunning = false, animId = null;
+let animT2 = 0, animRunning2 = false, animId2 = null;
+
+function drawDynamic(t) {
+  const { c, ctx } = getCtx('canvasDynamic');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const scale = W / 920;
+
+  const pad = { l: 70 * scale, r: 30 * scale, t: 20 * scale, b: 45 * scale };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  // t* position (0.15 of axis)
+  const tStar = 0.15;
+  const tNow = 0.82;
+
+  // Axes
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ph);
+  ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  // Axis labels
+  setFont(ctx, 9 * scale);
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  ctx.fillText('時刻 t（規格化）', pad.l + pw / 2, H - 6 * scale);
+  ctx.save();
+  ctx.translate(14 * scale, pad.t + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('空間スケール（規格化）', 0, 0);
+  ctx.restore();
+
+  // Functions
+  function R(tt) { return Math.pow(Math.max(tt, 0.001), 2 / 3); }
+  function RH(tt) { return Math.pow(Math.max(tt, 0.001), 1 / 3) * 0.6; }
+
+  const maxVal = 1.25;
+
+  function toX(tt) { return pad.l + tt * pw; }
+  function toY(val) { return pad.t + ph - (val / maxVal) * ph; }
+
+  // Draw R > R_H shaded region up to t
+  ctx.fillStyle = 'rgba(0,0,0,0.07)';
+  ctx.beginPath();
+  let first = true;
+  const steps = 300;
+  for (let i = 0; i <= steps; i++) {
+    const tt = (i / steps) * t;
+    if (tt < tStar) continue;
+    const rv = R(tt - tStar);
+    const rh = RH(tt - tStar + 0.01);
+    if (rv > rh) {
+      const xx = toX(tt);
+      const yR = toY(rv);
+      if (first) { ctx.moveTo(xx, yR); first = false; }
+      else ctx.lineTo(xx, yR);
+    }
+  }
+  // bottom edge
+  for (let i = steps; i >= 0; i--) {
+    const tt = (i / steps) * t;
+    if (tt < tStar) continue;
+    const rv = R(tt - tStar);
+    const rh = RH(tt - tStar + 0.01);
+    if (rv > rh) {
+      ctx.lineTo(toX(tt), toY(rh));
+    }
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // t* vertical line
+  if (t >= tStar) {
+    ctx.strokeStyle = MID;
+    ctx.lineWidth = 1 * scale;
+    ctx.setLineDash([4 * scale, 3 * scale]);
+    ctx.beginPath();
+    ctx.moveTo(toX(tStar), pad.t);
+    ctx.lineTo(toX(tStar), pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = MID;
+    setFont(ctx, 8 * scale);
+    ctx.textAlign = 'center';
+    ctx.fillText('t*', toX(tStar), pad.t + 10 * scale);
+  }
+
+  // R(t) solid
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2 * scale;
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= steps; i++) {
+    const tt = (i / steps) * t;
+    if (tt < tStar) continue;
+    const rv = R(tt - tStar);
+    const xx = toX(tt);
+    const yy = toY(rv);
+    if (!started) { ctx.moveTo(xx, yy); started = true; }
+    else ctx.lineTo(xx, yy);
+  }
+  ctx.stroke();
+
+  // R_H dashed
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.setLineDash([6 * scale, 4 * scale]);
+  ctx.beginPath();
+  started = false;
+  for (let i = 0; i <= steps; i++) {
+    const tt = (i / steps) * t;
+    if (tt < tStar) continue;
+    const rh = RH(tt - tStar + 0.01);
+    const xx = toX(tt);
+    const yy = toY(rh);
+    if (!started) { ctx.moveTo(xx, yy); started = true; }
+    else ctx.lineTo(xx, yy);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Current position marker (circle)
+  if (t >= tNow) {
+    const rv = R(tNow - tStar);
+    ctx.beginPath();
+    ctx.arc(toX(tNow), toY(rv), 6 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = BG;
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2 * scale;
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    setFont(ctx, 8 * scale);
+    ctx.textAlign = 'left';
+    ctx.fillText('現在', toX(tNow) + 8 * scale, toY(rv) - 4 * scale);
+  }
+
+  // Moving cursor
+  if (t > tStar && t < 1) {
+    const rv = R(t - tStar);
+    const rh = RH(t - tStar + 0.01);
+    // dot on R(t)
+    ctx.beginPath();
+    ctx.arc(toX(t), toY(rv), 4 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = INK;
+    ctx.fill();
+  }
+
+  // Labels
+  ctx.fillStyle = INK;
+  setFont(ctx, 9 * scale);
+  ctx.textAlign = 'left';
+  if (t > 0.4) {
+    ctx.fillText('R(t) — 空洞半径', toX(0.45), toY(R(0.45 - tStar)) - 8 * scale);
+    setFont(ctx, 8 * scale);
+    ctx.fillStyle = MID;
+    ctx.fillText('R_H — ハッブル半径', toX(0.45), toY(RH(0.45 - tStar + 0.01)) - 8 * scale);
+    ctx.fillStyle = MID;
+    ctx.fillText('← 宇宙空間と区別不能', toX(0.6), toY(0.85) - 4 * scale);
+  }
+
+  // Axis ticks
+  ctx.fillStyle = MID;
+  ctx.strokeStyle = MID;
+  ctx.lineWidth = 1 * scale;
+  setFont(ctx, 7.5 * scale);
+  ctx.textAlign = 'center';
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+    const x = toX(v);
+    ctx.beginPath(); ctx.moveTo(x, pad.t + ph); ctx.lineTo(x, pad.t + ph + 4 * scale); ctx.stroke();
+    ctx.fillText(v.toFixed(2), x, pad.t + ph + 14 * scale);
+  });
+  ctx.textAlign = 'right';
+  [0, 0.5, 1.0].forEach(v => {
+    const y = toY(v);
+    ctx.beginPath(); ctx.moveTo(pad.l - 4 * scale, y); ctx.lineTo(pad.l, y); ctx.stroke();
+    ctx.fillText(v.toFixed(1), pad.l - 6 * scale, y + 3 * scale);
+  });
+}
+
+function drawDensity(t) {
+  const { c, ctx } = getCtx('canvasDensity');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const scale = W / 920;
+
+  const pad = { l: 70 * scale, r: 30 * scale, t: 20 * scale, b: 45 * scale };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  const tStar = 0.15;
+  const fTrap = 0.05;
+
+  function toX(tt) { return pad.l + tt * pw; }
+  function toY(lv) { return pad.t + (1 - (lv + 4) / 5) * ph; } // log scale [-4, 1]
+
+  // Axes
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ph);
+  ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  setFont(ctx, 9 * scale);
+  ctx.fillText('時刻 t（規格化）', pad.l + pw / 2, H - 6 * scale);
+  ctx.save();
+  ctx.translate(14 * scale, pad.t + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('log₁₀ ρ (規格化)', 0, 0);
+  ctx.restore();
+
+  // ρ_P horizontal line (constant = 0 in log)
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.setLineDash([4 * scale, 3 * scale]);
+  ctx.beginPath();
+  ctx.moveTo(pad.l, toY(0));
+  ctx.lineTo(toX(t), toY(0));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if (t > 0.05) {
+    ctx.fillStyle = MID;
+    setFont(ctx, 8 * scale);
+    ctx.textAlign = 'left';
+    ctx.fillText('ρ_P（親世界密度, 一定）', toX(0.02), toY(0.05));
+  }
+
+  // ρ_C(t) for t >= t*: log rho = log(fTrap * rho_P) - 3 * log(a(t)/a(t*))
+  // a(t) ∝ t^(2/3), so log a = (2/3)*log(t)
+  // log rho_C = log(fTrap) - 3*(2/3)*(log(t) - log(tStar))
+  //           = log(fTrap) - 2*(log(t) - log(tStar))
+
+  const logFtrap = Math.log10(fTrap); // ≈ -1.3
+  function logRhoC(tt) {
+    return logFtrap - 2 * (Math.log10(tt) - Math.log10(tStar));
+  }
+
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2 * scale;
+  ctx.beginPath();
+  let started = false;
+  const steps = 300;
+  for (let i = 0; i <= steps; i++) {
+    const tt = tStar + (i / steps) * (t - tStar);
+    if (tt <= tStar) continue;
+    const lv = Math.max(-4.2, logRhoC(tt));
+    const xx = toX(tt);
+    const yy = toY(lv);
+    if (!started) { ctx.moveTo(xx, yy); started = true; }
+    else ctx.lineTo(xx, yy);
+  }
+  if (started) ctx.stroke();
+
+  // t* marker
+  if (t >= tStar) {
+    ctx.strokeStyle = MID;
+    ctx.lineWidth = 1 * scale;
+    ctx.setLineDash([4 * scale, 3 * scale]);
+    ctx.beginPath();
+    ctx.moveTo(toX(tStar), pad.t);
+    ctx.lineTo(toX(tStar), pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // dot at t*
+    const lv = logFtrap;
+    ctx.beginPath();
+    ctx.arc(toX(tStar), toY(lv), 5 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = INK;
+    ctx.fill();
+
+    ctx.fillStyle = INK;
+    setFont(ctx, 8 * scale);
+    ctx.textAlign = 'center';
+    ctx.fillText('t*', toX(tStar), pad.t + 10 * scale);
+
+    // annotation
+    if (t > tStar + 0.05) {
+      ctx.fillStyle = MID;
+      setFont(ctx, 7.5 * scale);
+      ctx.textAlign = 'left';
+      ctx.fillText('ρ_C(t*) = f_trap · ρ_P', toX(tStar) + 6 * scale, toY(lv) - 6 * scale);
+      ctx.fillText('f_trap ≪ 1', toX(tStar) + 6 * scale, toY(lv) + 10 * scale);
+    }
+  }
+
+  if (t > tStar + 0.3) {
+    ctx.fillStyle = INK;
+    setFont(ctx, 8.5 * scale);
+    ctx.textAlign = 'left';
+    const cur = logRhoC(Math.min(t, 0.98));
+    ctx.fillText('ρ_C(t) ↘ 膨張で希薄化', toX(t * 0.55), toY(cur) - 10 * scale);
+  }
+
+  // Y-axis ticks
+  ctx.fillStyle = MID;
+  ctx.strokeStyle = MID;
+  ctx.lineWidth = 1 * scale;
+  setFont(ctx, 7.5 * scale);
+  [-4, -3, -2, -1, 0].forEach(v => {
+    const y = toY(v);
+    ctx.beginPath(); ctx.moveTo(pad.l - 4 * scale, y); ctx.lineTo(pad.l, y); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(v === 0 ? '0' : v.toString(), pad.l - 6 * scale, y + 3 * scale);
+  });
+
+  ctx.textAlign = 'center';
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+    const x = toX(v);
+    ctx.beginPath(); ctx.moveTo(x, pad.t + ph); ctx.lineTo(x, pad.t + ph + 4 * scale); ctx.stroke();
+    ctx.fillText(v.toFixed(2), x, pad.t + ph + 14 * scale);
+  });
+}
+
+// ===== PANEL: SPACETIME CONFORMAL =====
+(function drawSpacetime() {
+  const { c, ctx } = getCtx('canvasSpacetime');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const scale = W / 420;
+
+  const cx = W / 2, cy = H * 0.88;
+  const pad = 30 * scale;
+
+  // Axes
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.beginPath();
+  ctx.moveTo(pad, cy);
+  ctx.lineTo(W - pad, cy);
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx, pad);
+  ctx.stroke();
+
+  ctx.fillStyle = INK;
+  setFont(ctx, 8.5 * scale);
+  ctx.textAlign = 'center';
+  ctx.fillText('共動座標 χ', W / 2, H - 6 * scale);
+  ctx.save();
+  ctx.translate(14 * scale, H * 0.4);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('共形時間 η', 0, 0);
+  ctx.restore();
+
+  // Light cones from origin
+  const lc = (H - cy - pad) * 0.9;
+
+  // Past light cone (shaded)
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx - lc, cy - lc);
+  ctx.lineTo(cx + lc, cy - lc);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx - lc, cy - lc);
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + lc, cy - lc);
+  ctx.stroke();
+
+  // Cavity boundary — growing at less-than-light speed
+  const boundColor = '#444';
+  ctx.strokeStyle = boundColor;
+  ctx.lineWidth = 2 * scale;
+  ctx.setLineDash([]);
+  // Left boundary
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.bezierCurveTo(cx - lc * 0.3, cy - lc * 0.5, cx - lc * 0.5, cy - lc * 0.8, cx - lc * 0.6, cy - lc);
+  ctx.stroke();
+  // Right boundary
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.bezierCurveTo(cx + lc * 0.3, cy - lc * 0.5, cx + lc * 0.5, cy - lc * 0.8, cx + lc * 0.6, cy - lc);
+  ctx.stroke();
+
+  // eta_now line
+  const etaNow = cy - lc * 0.75;
+  ctx.strokeStyle = MID;
+  ctx.lineWidth = 1.2 * scale;
+  ctx.setLineDash([5 * scale, 3 * scale]);
+  ctx.beginPath();
+  ctx.moveTo(pad, etaNow);
+  ctx.lineTo(W - pad, etaNow);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Observer dot
+  ctx.beginPath();
+  ctx.arc(cx, etaNow, 5 * scale, 0, Math.PI * 2);
+  ctx.fillStyle = BG;
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2 * scale;
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = INK;
+  setFont(ctx, 8 * scale);
+  ctx.textAlign = 'left';
+  ctx.fillText('現在 (η_now)', cx + 8 * scale, etaNow - 4 * scale);
+
+  ctx.fillStyle = MID;
+  ctx.fillText('空洞境界', cx + lc * 0.5 + 4 * scale, cy - lc * 0.6);
+
+  ctx.textAlign = 'center';
+  ctx.fillText('爆発点 t*', cx, cy + 14 * scale);
+
+  // Light cone labels
+  setFont(ctx, 7.5 * scale);
+  ctx.fillStyle = MID;
+  ctx.textAlign = 'left';
+  ctx.fillText('光円錐', cx - lc * 0.9, cy - lc * 0.7);
+
+  ctx.textAlign = 'left';
+})();
+
+// ===== PANEL: PROBABILITY =====
+(function drawProb() {
+  const { c, ctx } = getCtx('canvasProb');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const scale = W / 420;
+
+  const pad = { l: 120 * scale, r: 20 * scale, t: 20 * scale, b: 40 * scale };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  const steps = [
+    { label: '親世界の存在', logP: 0, note: '(公理1 前提)' },
+    { label: '空洞生成', logP: -1, note: '爆発確率' },
+    { label: '物質閉じ込め', logP: -2, note: 'f_trap ≪ 1' },
+    { label: '恒星・惑星形成', logP: -8, note: '物理定数の微調整' },
+    { label: '生命誕生', logP: -15, note: '公理4: 極端な偶然' },
+    { label: '観測者の存在', logP: -20, note: '人間原理的選択' },
+  ];
+
+  const minL = -22, maxL = 2;
+  function toX(lv) { return pad.l + ((lv - minL) / (maxL - minL)) * pw; }
+  const rowH = ph / (steps.length + 0.5);
+
+  // Axis
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ph);
+  ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  ctx.fillStyle = INK;
+  setFont(ctx, 8.5 * scale);
+  ctx.textAlign = 'center';
+  ctx.fillText('log₁₀ 確率', pad.l + pw / 2, H - 7 * scale);
+
+  // Bars
+  steps.forEach((s, i) => {
+    const y = pad.t + i * rowH + rowH * 0.1;
+    const barH = rowH * 0.65;
+    const xEnd = toX(s.logP);
+    const xZero = toX(0);
+
+    // Bar
+    const bw = Math.max(0, xZero - xEnd);
+    if (i === steps.length - 1) {
+      ctx.fillStyle = INK;
+    } else {
+      const g = Math.floor(180 + (i / steps.length) * 60);
+      ctx.fillStyle = `rgb(${g},${g},${g})`;
+    }
+    ctx.fillRect(xEnd, y, bw, barH);
+
+    // Label
+    ctx.fillStyle = INK;
+    setFont(ctx, 8 * scale);
+    ctx.textAlign = 'right';
+    ctx.fillText(s.label, pad.l - 6 * scale, y + barH * 0.65);
+    ctx.fillStyle = MID;
+    setFont(ctx, 6.5 * scale);
+    ctx.fillText(s.note, pad.l - 6 * scale, y + barH * 0.65 + 9 * scale);
+
+    // logP label
+    ctx.fillStyle = INK;
+    setFont(ctx, 7.5 * scale);
+    ctx.textAlign = 'left';
+    ctx.fillText(s.logP === 0 ? '0' : s.logP.toString(), xEnd + 3 * scale, y + barH * 0.65);
+  });
+
+  // Ticks
+  ctx.fillStyle = MID;
+  ctx.strokeStyle = MID;
+  ctx.lineWidth = 1 * scale;
+  setFont(ctx, 7 * scale);
+  ctx.textAlign = 'center';
+  [-20, -15, -10, -5, 0].forEach(v => {
+    const x = toX(v);
+    ctx.beginPath(); ctx.moveTo(x, pad.t + ph); ctx.lineTo(x, pad.t + ph + 4 * scale); ctx.stroke();
+    ctx.fillText(v.toString(), x, pad.t + ph + 14 * scale);
+  });
+
+  ctx.textAlign = 'left';
+})();
+
+// ===== ANIMATION LOOP =====
+function animate() {
+  if (!animRunning) return;
+  animT = Math.min(animT + 0.003, 1);
+  drawDynamic(animT);
+  document.getElementById('tLabel').textContent = animT.toFixed(2);
+  document.getElementById('slider').value = Math.round(animT * 100);
+  if (animT < 1) animId = requestAnimationFrame(animate);
+  else { animRunning = false; document.getElementById('btnPlay').textContent = '▶ PLAY'; }
+}
+
+function animate2() {
+  if (!animRunning2) return;
+  animT2 = Math.min(animT2 + 0.003, 1);
+  drawDensity(animT2);
+  document.getElementById('tLabel2').textContent = animT2.toFixed(2);
+  document.getElementById('slider2').value = Math.round(animT2 * 100);
+  if (animT2 < 1) animId2 = requestAnimationFrame(animate2);
+  else { animRunning2 = false; document.getElementById('btnPlay2').textContent = '▶ PLAY'; }
+}
+
+document.getElementById('btnPlay').addEventListener('click', () => {
+  if (animRunning) {
+    animRunning = false;
+    document.getElementById('btnPlay').textContent = '▶ PLAY';
+    document.getElementById('btnPlay').classList.remove('active');
+  } else {
+    if (animT >= 1) animT = 0;
+    animRunning = true;
+    document.getElementById('btnPlay').textContent = '⏸ PAUSE';
+    document.getElementById('btnPlay').classList.add('active');
+    animate();
+  }
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  animRunning = false;
+  animT = 0;
+  cancelAnimationFrame(animId);
+  drawDynamic(0);
+  document.getElementById('tLabel').textContent = '0.00';
+  document.getElementById('slider').value = 0;
+  document.getElementById('btnPlay').textContent = '▶ PLAY';
+  document.getElementById('btnPlay').classList.add('active');
+});
+
+document.getElementById('slider').addEventListener('input', (e) => {
+  animRunning = false;
+  animT = e.target.value / 100;
+  drawDynamic(animT);
+  document.getElementById('tLabel').textContent = animT.toFixed(2);
+});
+
+document.getElementById('btnPlay2').addEventListener('click', () => {
+  if (animRunning2) {
+    animRunning2 = false;
+    document.getElementById('btnPlay2').textContent = '▶ PLAY';
+    document.getElementById('btnPlay2').classList.remove('active');
+  } else {
+    if (animT2 >= 1) animT2 = 0;
+    animRunning2 = true;
+    document.getElementById('btnPlay2').textContent = '⏸ PAUSE';
+    document.getElementById('btnPlay2').classList.add('active');
+    animate2();
+  }
+});
+
+document.getElementById('btnReset2').addEventListener('click', () => {
+  animRunning2 = false;
+  animT2 = 0;
+  cancelAnimationFrame(animId2);
+  drawDensity(0);
+  document.getElementById('tLabel2').textContent = '0.00';
+  document.getElementById('slider2').value = 0;
+  document.getElementById('btnPlay2').textContent = '▶ PLAY';
+  document.getElementById('btnPlay2').classList.add('active');
+});
+
+document.getElementById('slider2').addEventListener('input', (e) => {
+  animRunning2 = false;
+  animT2 = e.target.value / 100;
+  drawDensity(animT2);
+  document.getElementById('tLabel2').textContent = animT2.toFixed(2);
+});
+
+// Initial draw
+drawDynamic(0);
+drawDensity(0);
+</script>
+</body>
+</html>
